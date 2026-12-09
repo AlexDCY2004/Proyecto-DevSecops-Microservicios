@@ -1,0 +1,30 @@
+name: Branch Flow Guard
+
+on:
+  pull_request:
+    branches:
+      - dev
+      - test
+      - main
+
+jobs:
+  validate-branch-flow:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validar origen y destino del Pull Request
+        run: |
+          SOURCE="${{ github.head_ref }}"
+          TARGET="${{ github.base_ref }}"
+          echo "Validando flujo: $SOURCE -> $TARGET"
+
+          if [[ "$TARGET" == "dev" && "$SOURCE" != feature/* ]]; then
+            echo "ERROR: A 'dev' solo pueden entrar ramas 'feature/*'."
+            exit 1
+          elif [[ "$TARGET" == "test" && "$SOURCE" != "dev" ]]; then
+            echo "ERROR: A 'test' solo puede entrar la rama 'dev'."
+            exit 1
+          elif [[ "$TARGET" == "main" && "$SOURCE" != "test" ]]; then
+            echo "ERROR: A 'main' solo puede entrar la rama 'test'."
+            exit 1
+          fi
+          echo "Flujo de ramas válido."
